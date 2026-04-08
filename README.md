@@ -6,7 +6,7 @@
 - macOS：由于官方发布页没有提供 macOS Server 二进制，本脚本会拉取官方源码并在本机编译，然后用 `launchd` 托管服务
 
 仓库地址：
-[https://github.com/sshpc/rustdesktool](https://github.com/sshpc/rustdesktool)
+[https://github.com/signyf/rustdesktool](https://github.com/signyf/rustdesktool)
 
 ## 支持情况
 
@@ -24,7 +24,7 @@
 
 ## macOS 说明
 
-截至官方 `rustdesk-server` `1.1.15` 发布版本，发布页提供的是 Linux zip/deb 资产，没有 macOS Server 预编译包。
+截至官方 `rustdesk-server` `1.1.15` 版本，发布页提供的是 Linux 资产，没有 macOS Server 预编译包。
 
 因此这个脚本在 macOS 上会：
 
@@ -52,8 +52,9 @@ brew install rust git
 ### 1. 克隆仓库
 
 ```bash
-git clone https://github.com/sshpc/rustdesktool.git
+git clone https://github.com/signyf/rustdesktool.git
 cd rustdesktool
+git checkout codex/macos-support
 chmod +x rustdesktool.sh
 ```
 
@@ -69,51 +70,45 @@ chmod +x rustdesktool.sh
 sudo ./rustdesktool.sh
 ```
 
-## 发布后的一键使用链接
+## 一键使用链接
 
-如果你把这个仓库上传到你自己的 GitHub，例如：
-
-```text
-https://github.com/<你的用户名>/<你的仓库名>
-```
-
-那么可以像原项目一样提供这种一键使用方式。
+当前可直接使用的分支是 `codex/macos-support`，可以直接运行：
 
 ### 标准链接
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<你的用户名>/<你的仓库名>/main/rustdesktool.sh -o rustdesktool.sh && chmod +x ./rustdesktool.sh && ./rustdesktool.sh
+curl -fsSL https://raw.githubusercontent.com/signyf/rustdesktool/codex/macos-support/rustdesktool.sh -o rustdesktool.sh && chmod +x ./rustdesktool.sh && ./rustdesktool.sh
 ```
 
 ### 国内加速链接
 
 ```bash
-curl -fsSL https://gh.ddlc.top/https://raw.githubusercontent.com/<你的用户名>/<你的仓库名>/main/rustdesktool.sh -o rustdesktool.sh && chmod +x ./rustdesktool.sh && ./rustdesktool.sh
+curl -fsSL https://gh.ddlc.top/https://raw.githubusercontent.com/signyf/rustdesktool/codex/macos-support/rustdesktool.sh -o rustdesktool.sh && chmod +x ./rustdesktool.sh && ./rustdesktool.sh
 ```
 
 ```bash
-curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/<你的用户名>/<你的仓库名>/main/rustdesktool.sh -o rustdesktool.sh && chmod +x ./rustdesktool.sh && ./rustdesktool.sh
+curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/signyf/rustdesktool/codex/macos-support/rustdesktool.sh -o rustdesktool.sh && chmod +x ./rustdesktool.sh && ./rustdesktool.sh
 ```
 
 说明：
 
 - 这里用 `curl` 而不是 `wget`，因为 macOS 默认自带 `curl`
-- 上传到 GitHub 后，把 `<你的用户名>` 和 `<你的仓库名>` 替换成真实值即可
-- 如果你的默认分支不是 `main`，需要把链接里的 `main` 改成实际分支名
+- 当前命令使用的是 `codex/macos-support` 分支
+- 如果你后面把这些修改合并进 `main`，只需要把链接里的 `codex/macos-support` 改成 `main`
 
 ## 菜单功能
 
-- `Install`
-- `Uninstall`
-- `View status`
-- `View public key`
-- `Start service`
-- `Stop service`
-- `Update script`
+- `安装`
+- `卸载`
+- `查看状态`
+- `查看公钥`
+- `启动服务`
+- `停止服务`
+- `更新脚本`
 
 说明：
 
-- 这个分支里 `Update script` 已禁用，避免把本地的 macOS 适配改回上游原版脚本
+- 这个分支里 `更新脚本` 已禁用，避免把本地的 macOS 适配改回上游原版脚本
 
 ## 安装目录
 
