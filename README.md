@@ -69,6 +69,38 @@ chmod +x rustdesktool.sh
 sudo ./rustdesktool.sh
 ```
 
+## 发布后的一键使用链接
+
+如果你把这个仓库上传到你自己的 GitHub，例如：
+
+```text
+https://github.com/<你的用户名>/<你的仓库名>
+```
+
+那么可以像原项目一样提供这种一键使用方式。
+
+### 标准链接
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/<你的用户名>/<你的仓库名>/main/rustdesktool.sh -o rustdesktool.sh && chmod +x ./rustdesktool.sh && ./rustdesktool.sh
+```
+
+### 国内加速链接
+
+```bash
+curl -fsSL https://gh.ddlc.top/https://raw.githubusercontent.com/<你的用户名>/<你的仓库名>/main/rustdesktool.sh -o rustdesktool.sh && chmod +x ./rustdesktool.sh && ./rustdesktool.sh
+```
+
+```bash
+curl -fsSL https://gh-proxy.com/https://raw.githubusercontent.com/<你的用户名>/<你的仓库名>/main/rustdesktool.sh -o rustdesktool.sh && chmod +x ./rustdesktool.sh && ./rustdesktool.sh
+```
+
+说明：
+
+- 这里用 `curl` 而不是 `wget`，因为 macOS 默认自带 `curl`
+- 上传到 GitHub 后，把 `<你的用户名>` 和 `<你的仓库名>` 替换成真实值即可
+- 如果你的默认分支不是 `main`，需要把链接里的 `main` 改成实际分支名
+
 ## 菜单功能
 
 - `Install`
