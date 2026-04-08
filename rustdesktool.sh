@@ -54,7 +54,7 @@ color_blue() {
 
 wait_input() {
     echo
-    read -r -n1 -p "Press any key to continue... (Ctrl+C to quit)"
+    read -r -n1 -p "按任意键继续...（Ctrl+C 退出）"
     echo
 }
 
@@ -69,7 +69,7 @@ loading() {
 
     while kill -0 "$pid" 2>/dev/null; do
         local first_char="${spin%${spin#?}}"
-        printf "\r\033[0;36m[ %s ] working...\033[0m" "$first_char"
+        printf "\r\033[0;36m[ %s ] 处理中...\033[0m" "$first_char"
         spin="${spin#?}${first_char}"
         sleep "$delay"
     done
@@ -93,7 +93,7 @@ require_command() {
     local command_name="$1"
     local hint="$2"
     if ! command -v "$command_name" >/dev/null 2>&1; then
-        color_red "Missing dependency: ${command_name}"
+        color_red "缺少依赖：${command_name}"
         color_yellow "$hint"
         exit 1
     fi
@@ -121,7 +121,7 @@ download_file() {
                 return 0
             fi
         else
-            color_red "curl or wget is required for downloading files."
+            color_red "下载文件需要 curl 或 wget。"
             return 1
         fi
     done
@@ -132,7 +132,7 @@ download_file() {
 
 ensure_linux_package_tools() {
     if [[ "$RELEASE" == "linux" && -z "$INSTALL_TYPE" ]]; then
-        color_red "Unsupported Linux distribution."
+        color_red "暂不支持当前 Linux 发行版。"
         exit 1
     fi
 }
@@ -146,20 +146,20 @@ ensure_linux_dependency() {
     fi
 
     ensure_linux_package_tools
-    color_yellow "Installing missing package: ${package_name}"
+    color_yellow "正在安装缺少的依赖：${package_name}"
     run_privileged bash -lc "${INSTALL_TYPE} ${package_name}" || {
-        color_red "Failed to install ${package_name}."
+        color_red "${package_name} 安装失败。"
         exit 1
     }
 }
 
 ensure_macos_prerequisites() {
-    require_command "git" "Install Xcode Command Line Tools first: xcode-select --install"
-    require_command "cargo" "Install Rust first, for example: brew install rust"
+    require_command "git" "请先安装 Xcode Command Line Tools：xcode-select --install"
+    require_command "cargo" "请先安装 Rust，例如：brew install rust"
 
     if ! xcode-select -p >/dev/null 2>&1; then
-        color_red "Xcode Command Line Tools are not installed."
-        color_yellow "Run: xcode-select --install"
+        color_red "尚未安装 Xcode Command Line Tools。"
+        color_yellow "请先执行：xcode-select --install"
         exit 1
     fi
 }
@@ -216,7 +216,7 @@ check_system() {
             PLATFORM_SUPPORTS_NATIVE_BINARIES="false"
             ;;
         *)
-            color_red "Unsupported operating system: ${uname_out}"
+            color_red "暂不支持当前操作系统：${uname_out}"
             exit 1
             ;;
     esac
@@ -224,17 +224,17 @@ check_system() {
     detect_architecture
 
     if [[ "$RELEASE" == "linux" && -z "$INSTALL_TYPE" ]]; then
-        color_red "This Linux distribution is not supported by the script."
+        color_red "这个脚本暂不支持当前 Linux 发行版。"
         exit 1
     fi
 
     if [[ "$RELEASE" == "macos" && "$ARCH_LABEL" != "amd64" && "$ARCH_LABEL" != "arm64" ]]; then
-        color_red "macOS is only supported on amd64 and arm64."
+        color_red "macOS 目前仅支持 amd64 和 arm64。"
         exit 1
     fi
 
     if [[ "$RELEASE" == "linux" && "$ARCH_LABEL" != "amd64" && "$ARCH_LABEL" != "arm64" ]]; then
-        color_red "Linux native install currently supports amd64 and arm64 only."
+        color_red "Linux 原生安装目前仅支持 amd64 和 arm64。"
         exit 1
     fi
 
@@ -243,7 +243,7 @@ check_system() {
     elif command -v sudo >/dev/null 2>&1; then
         SUDO="sudo"
     else
-        color_red "This script needs root privileges or sudo."
+        color_red "这个脚本需要 root 权限或 sudo。"
         exit 1
     fi
 }
@@ -275,26 +275,26 @@ macos_services_running() {
 check_rustdesk_status() {
     if [[ "$RELEASE" == "linux" ]]; then
         if ! linux_service_installed; then
-            echo "not installed"
+            echo "未安装"
             return
         fi
         if linux_services_running; then
-            echo "running"
+            echo "运行中"
         else
-            echo "stopped"
+            echo "已停止"
         fi
         return
     fi
 
     if ! macos_service_installed; then
-        echo "not installed"
+        echo "未安装"
         return
     fi
 
     if macos_services_running; then
-        echo "running"
+        echo "运行中"
     else
-        echo "stopped"
+        echo "已停止"
     fi
 }
 
@@ -308,13 +308,13 @@ menu() {
     local action_index=0
 
     printf "\033[H\033[2J"
-    color_green "# RustDesk Server installer"
-    color_green "# Repo <https://github.com/sshpc/rustdesktool>"
-    color_blue "# Platform: ${RELEASE} (${ARCH_LABEL})"
-    color_blue "# Install mode: $(if [[ "$RELEASE" == "linux" ]]; then echo "official Linux binary"; else echo "build from source for macOS"; fi)"
-    color_blue "# Service status: [$(check_rustdesk_status)]"
+    color_green "# RustDesk Server 一键安装脚本"
+    color_green "# 项目地址 <https://github.com/sshpc/rustdesktool>"
+    color_blue "# 平台：$(if [[ "$RELEASE" == "linux" ]]; then echo "Linux"; else echo "macOS"; fi) (${ARCH_LABEL})"
+    color_blue "# 安装方式：$(if [[ "$RELEASE" == "linux" ]]; then echo "官方 Linux 二进制"; else echo "macOS 本地源码编译"; fi)"
+    color_blue "# 服务状态：[$(check_rustdesk_status)]"
     echo
-    color_blue ">~~~~~~~~~~~~~~ rustdesk-server tool ~~~~~~~~~~~~< v: ${RUSTDESK_SERVER_VERSION}"
+    color_blue ">~~~~~~~~~~~~~~ rustdesk-server 工具 ~~~~~~~~~~~~< 版本：${RUSTDESK_SERVER_VERSION}"
     echo
 
     for ((i = 0; i < num_options; i += 2)); do
@@ -333,9 +333,9 @@ menu() {
         echo
     done
 
-    color_red "q: quit"
+    color_red "q: 退出"
     echo
-    read -r -p "Select an action: " number
+    read -r -p "请输入操作编号: " number
 
     if [[ "$number" == "q" ]]; then
         exit 0
@@ -349,7 +349,7 @@ menu() {
         return
     fi
 
-    color_red "Invalid selection."
+    color_red "输入有误，请重新选择。"
     wait_input
     main
 }
@@ -463,14 +463,14 @@ launchd_bootout_if_loaded() {
 }
 
 start_linux_services() {
-    color_blue "Starting RustDesk services..."
+    color_blue "正在启动 RustDesk 服务..."
     run_privileged systemctl start "$HBBS_SERVICE_NAME"
     run_privileged systemctl start "$HBBR_SERVICE_NAME"
-    color_green "RustDesk services started."
+    color_green "RustDesk 服务已启动。"
 }
 
 start_macos_services() {
-    color_blue "Starting launchd services..."
+    color_blue "正在启动 launchd 服务..."
     launchd_bootout_if_loaded "$HBBR_LAUNCHD_LABEL"
     launchd_bootout_if_loaded "$HBBS_LAUNCHD_LABEL"
     run_privileged launchctl bootstrap system "$HBBR_LAUNCHD_PLIST"
@@ -479,21 +479,21 @@ start_macos_services() {
     run_privileged launchctl enable "system/${HBBS_LAUNCHD_LABEL}" >/dev/null 2>&1 || true
     run_privileged launchctl kickstart -k "system/${HBBR_LAUNCHD_LABEL}" >/dev/null 2>&1 || true
     run_privileged launchctl kickstart -k "system/${HBBS_LAUNCHD_LABEL}" >/dev/null 2>&1 || true
-    color_green "launchd services started."
+    color_green "launchd 服务已启动。"
 }
 
 stop_linux_services() {
-    color_blue "Stopping RustDesk services..."
+    color_blue "正在停止 RustDesk 服务..."
     run_privileged systemctl stop "$HBBS_SERVICE_NAME" >/dev/null 2>&1 || true
     run_privileged systemctl stop "$HBBR_SERVICE_NAME" >/dev/null 2>&1 || true
-    color_yellow "RustDesk services stopped."
+    color_yellow "RustDesk 服务已停止。"
 }
 
 stop_macos_services() {
-    color_blue "Stopping launchd services..."
+    color_blue "正在停止 launchd 服务..."
     launchd_bootout_if_loaded "$HBBS_LAUNCHD_LABEL"
     launchd_bootout_if_loaded "$HBBR_LAUNCHD_LABEL"
-    color_yellow "launchd services stopped."
+    color_yellow "launchd 服务已停止。"
 }
 
 start_service() {
@@ -516,11 +516,11 @@ view_status() {
     echo
 
     if [[ "$RELEASE" == "linux" ]]; then
-        color_blue "RustDeskHbbs status:"
+        color_blue "RustDeskHbbs 状态:"
         systemctl status "$HBBS_SERVICE_NAME" --no-pager 2>/dev/null | awk '/Active:|Loaded:/'
-        color_blue "RustDeskHbbr status:"
+        color_blue "RustDeskHbbr 状态:"
         systemctl status "$HBBR_SERVICE_NAME" --no-pager 2>/dev/null | awk '/Active:|Loaded:/'
-        color_blue "Listening ports:"
+        color_blue "监听端口:"
         if command -v ss >/dev/null 2>&1; then
             ss -lntu | grep -E ':(21115|21116|21117|21118|21119)\b' || true
         else
@@ -529,24 +529,24 @@ view_status() {
         return
     fi
 
-    color_blue "launchd services:"
+    color_blue "launchd 服务:"
     if run_privileged launchctl print "system/${HBBS_LAUNCHD_LABEL}" >/dev/null 2>&1; then
-        run_privileged launchctl print "system/${HBBS_LAUNCHD_LABEL}" 2>/dev/null | awk -F'= ' '/state =/ {print "hbbs state: " $2; exit}'
+        run_privileged launchctl print "system/${HBBS_LAUNCHD_LABEL}" 2>/dev/null | awk -F'= ' '/state =/ {print "hbbs 状态: " $2; exit}'
     else
-        echo "hbbs state: not loaded"
+        echo "hbbs 状态: 未加载"
     fi
 
     if run_privileged launchctl print "system/${HBBR_LAUNCHD_LABEL}" >/dev/null 2>&1; then
-        run_privileged launchctl print "system/${HBBR_LAUNCHD_LABEL}" 2>/dev/null | awk -F'= ' '/state =/ {print "hbbr state: " $2; exit}'
+        run_privileged launchctl print "system/${HBBR_LAUNCHD_LABEL}" 2>/dev/null | awk -F'= ' '/state =/ {print "hbbr 状态: " $2; exit}'
     else
-        echo "hbbr state: not loaded"
+        echo "hbbr 状态: 未加载"
     fi
 
-    color_blue "Running processes:"
+    color_blue "运行中的进程:"
     pgrep -fal "${INSTALL_DIRECTORY}/hbbs" || true
     pgrep -fal "${INSTALL_DIRECTORY}/hbbr" || true
 
-    color_blue "Listening ports:"
+    color_blue "监听端口:"
     lsof -nP -iTCP -sTCP:LISTEN | grep -E ':(21115|21116|21117|21118|21119)' || true
     lsof -nP -iUDP | grep -E ':(21115|21116|21117|21118|21119)' || true
 }
@@ -555,11 +555,11 @@ view_key() {
     local key_file="${INSTALL_DIRECTORY}/id_ed25519.pub"
     echo
     if [[ -f "$key_file" ]]; then
-        color_blue "Public key:"
+        color_blue "公钥:"
         cat "$key_file"
     else
-        color_yellow "Public key not found yet."
-        color_yellow "Start the service first, then wait a few seconds and try again."
+        color_yellow "暂未找到公钥文件。"
+        color_yellow "请先启动服务，等待几秒后再试。"
     fi
     echo
 }
@@ -573,7 +573,7 @@ print_public_ip() {
     fi
 
     if [[ -n "$public_ip" ]]; then
-        color_green "Public IP:"
+        color_green "公网 IP:"
         echo "$public_ip"
         echo
     fi
@@ -586,38 +586,38 @@ install_linux() {
     ensure_linux_dependency "unzip" "unzip"
 
     if linux_service_installed; then
-        color_yellow "Existing Linux service detected. Reinstalling cleanly..."
+        color_yellow "检测到已存在的 Linux 服务，正在重新安装..."
         perform_uninstall "force"
     fi
 
-    color_blue "Preparing installation directory..."
+    color_blue "正在准备安装目录..."
     run_privileged mkdir -p "$INSTALL_DIRECTORY"
     run_privileged mkdir -p "$LOG_DIRECTORY"
 
-    color_blue "Downloading official RustDesk Server binary for Linux..."
+    color_blue "正在下载官方 Linux 版 RustDesk Server..."
     if ! download_file "$download_url" "$archive_path"; then
-        color_red "Failed to download ${DOWNLOAD_ARCHIVE_NAME}."
+        color_red "${DOWNLOAD_ARCHIVE_NAME} 下载失败。"
         exit 1
     fi
 
-    color_blue "Extracting archive..."
+    color_blue "正在解压安装包..."
     run_privileged unzip -oq "$archive_path" -d "$INSTALL_DIRECTORY"
     run_privileged install -m 755 "${INSTALL_DIRECTORY}/${DOWNLOAD_EXTRACTED_DIRECTORY}/hbbs" "${INSTALL_DIRECTORY}/hbbs"
     run_privileged install -m 755 "${INSTALL_DIRECTORY}/${DOWNLOAD_EXTRACTED_DIRECTORY}/hbbr" "${INSTALL_DIRECTORY}/hbbr"
     run_privileged rm -rf "${INSTALL_DIRECTORY}/${DOWNLOAD_EXTRACTED_DIRECTORY}"
     rm -f "$archive_path"
 
-    color_blue "Writing systemd service files..."
+    color_blue "正在写入 systemd 服务文件..."
     write_linux_service_files
 
     start_linux_services
     sleep 2
 
     echo
-    color_green "Linux installation finished."
+    color_green "Linux 安装完成。"
     view_key
     print_public_ip
-    color_yellow "Please allow TCP/UDP ports 21115-21119 in your firewall."
+    color_yellow "请在防火墙中放行 TCP/UDP 端口 21115-21119。"
 }
 
 install_macos() {
@@ -629,28 +629,28 @@ install_macos() {
     ensure_macos_prerequisites
 
     if macos_service_installed; then
-        color_yellow "Existing macOS service detected. Reinstalling cleanly..."
+        color_yellow "检测到已存在的 macOS 服务，正在重新安装..."
         perform_uninstall "force"
     fi
 
-    color_blue "Preparing installation directory..."
+    color_blue "正在准备安装目录..."
     run_privileged mkdir -p "$INSTALL_DIRECTORY"
     run_privileged mkdir -p "$LOG_DIRECTORY"
     mkdir -p "$MACOS_BUILD_DIRECTORY"
 
-    color_blue "Downloading official RustDesk Server source tarball..."
+    color_blue "正在下载官方 RustDesk Server 源码包..."
     if ! download_file "$source_url" "$source_archive"; then
-        color_red "Failed to download RustDesk Server source for ${RUSTDESK_SERVER_VERSION}."
+        color_red "RustDesk Server ${RUSTDESK_SERVER_VERSION} 源码下载失败。"
         exit 1
     fi
 
     rm -rf "$extracted_source_dir" "$macos_source_directory"
-    color_blue "Extracting source archive..."
+    color_blue "正在解压源码包..."
     tar -xzf "$source_archive" -C "$MACOS_BUILD_DIRECTORY"
     mv "$extracted_source_dir" "$macos_source_directory"
     rm -f "$source_archive"
 
-    color_blue "Building hbbs and hbbr from source for macOS..."
+    color_blue "正在为 macOS 编译 hbbs 和 hbbr..."
     (
         cd "$macos_source_directory" || exit 1
         cargo build --release >/dev/null 2>&1
@@ -658,25 +658,25 @@ install_macos() {
     local build_pid=$!
     loading "$build_pid"
     if ! wait "$build_pid"; then
-        color_red "cargo build failed."
-        color_yellow "Please verify Rust toolchain and Xcode Command Line Tools are installed."
+        color_red "cargo 编译失败。"
+        color_yellow "请确认 Rust 工具链和 Xcode Command Line Tools 已安装。"
         exit 1
     fi
 
     run_privileged install -m 755 "${macos_source_directory}/target/release/hbbs" "${INSTALL_DIRECTORY}/hbbs"
     run_privileged install -m 755 "${macos_source_directory}/target/release/hbbr" "${INSTALL_DIRECTORY}/hbbr"
 
-    color_blue "Writing launchd plists..."
+    color_blue "正在写入 launchd 配置文件..."
     write_macos_launchd_files
 
     start_macos_services
     sleep 3
 
     echo
-    color_green "macOS installation finished."
+    color_green "macOS 安装完成。"
     view_key
     print_public_ip
-    color_yellow "Please allow TCP/UDP ports 21115-21119 in the macOS firewall or upstream router."
+    color_yellow "请在 macOS 防火墙或上游路由器中放行 TCP/UDP 端口 21115-21119。"
 }
 
 install() {
@@ -707,7 +707,7 @@ perform_uninstall() {
     local mode="${1:-ask}"
     local confirm=""
     if [[ "$mode" != "force" ]]; then
-        read -r -p "Confirm uninstall? (y/N): " confirm
+        read -r -p "确认卸载吗？(y/N): " confirm
         [[ "$confirm" == "y" || "$confirm" == "Y" ]] || return 0
     fi
 
@@ -717,7 +717,7 @@ perform_uninstall() {
         uninstall_macos
     fi
 
-    color_blue "RustDesk Server has been uninstalled."
+    color_blue "RustDesk Server 已卸载。"
 }
 
 uninstall() {
@@ -725,19 +725,19 @@ uninstall() {
 }
 
 update_self() {
-    color_yellow "Self-update is disabled in this macOS-capable fork."
-    color_yellow "If you want newer upstream changes, merge them through git and keep the macOS patches."
+    color_yellow "这个支持 macOS 的分支已禁用脚本自更新。"
+    color_yellow "如果需要同步上游更新，请通过 git 合并，并保留当前的 macOS 适配修改。"
 }
 
 main() {
     local options=(
-        "Install" install
-        "Uninstall" uninstall
-        "View status" view_status
-        "View public key" view_key
-        "Start service" start_service
-        "Stop service" stop_service
-        "Update script" update_self
+        "安装" install
+        "卸载" uninstall
+        "查看状态" view_status
+        "查看公钥" view_key
+        "启动服务" start_service
+        "停止服务" stop_service
+        "更新脚本" update_self
     )
     menu "${options[@]}"
 }
